@@ -1,6 +1,6 @@
 // ===== Cấu hình Supabase =====
 var SUPABASE_URL="https://zlwrnmzsuhzqkosvcbvn.supabase.co";
-var SUPABASE_KEY="sb_publishable_Xg7Msqw3pi5v8UnfU8vRQw_Vve3ssEf"; // Supabase > Project Settings > API Keys > Publishable key (sb_publishable_...)
+var SUPABASE_KEY="sb_publishable_4K22xJP533GDo2aXiY7_VA_aQFqz2O-"; // Supabase > Project Settings > API Keys > Publishable key (sb_publishable_...)
 
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
