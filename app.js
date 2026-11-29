@@ -35,7 +35,7 @@ function pick(id){
   try{localStorage.setItem("kho-shop",id)}catch(e){}
   $("who").textContent=user.email+(isOwner?" (chủ kho)":" (nhân viên)");
   $("addm").hidden=!isOwner;
-  reload();
+  vhReset();reload();
 }
 async function reload(){
   var a=await sb.from("kho_items").select("*").eq("shop_id",shop).order("created_at");
@@ -67,6 +67,7 @@ function render(){
   $("mb").innerHTML=members.map(function(m){
     return "<tr><td>"+esc(m.email)+"</td><td>"+(m.role==="owner"?"Chủ kho":"Nhân viên")+"</td><td>"+
     (isOwner&&m.role==="staff"?"<button class='mini' onclick='rmm(\""+m.user_id+"\")'>Gỡ</button>":"")+"</td></tr>"}).join("");
+  vhSync();
 }
 function fail(r){if(r.error){alert("Lỗi: "+r.error.message);return true}return false}
 
@@ -178,4 +179,42 @@ $("rp-pr").onclick=function(){
   if(!rep)return;
   doc("Báo cáo nhập xuất","<h1>BÁO CÁO NHẬP XUẤT TỒN</h1><div class='c'>"+rep.t+"</div><p>Kho: <b>"+esc(shopName())+"</b><br>Người lập: "+esc(user.email)+" - "+when(new Date())+"</p><table><tr><th>Mã</th><th>Tên hàng</th><th>Tồn đầu kỳ</th><th>Nhập</th><th>Xuất</th><th>Tồn cuối kỳ</th></tr>"+
   rep.rows.map(function(c){return"<tr><td>"+esc(c[0])+"</td><td>"+esc(c[1])+"</td><td class='r'>"+fmt(c[2])+"</td><td class='r'>"+fmt(c[3])+"</td><td class='r'>"+fmt(c[4])+"</td><td class='r'>"+fmt(c[5])+"</td></tr>"}).join("")+"</table><div class='sg'><div>Người lập<br><i>(ký, ghi rõ họ tên)</i></div><div>Chủ kho<br><i>(ký, ghi rõ họ tên)</i></div></div>");
-};s
+};
+
+// ===== Phiếu vận hàng =====
+var SENDER="Shop Anh Anh";
+function vhReset(){$("vh-rows").innerHTML=""}
+function vhSync(){
+  $("vh-dl").innerHTML=members.map(function(m){return "<option value=\""+esc(m.email)+"\">"}).join("");
+  if(!$("vh-rows").children.length&&items.length)vhAdd();
+}
+function vhAdd(){
+  var d=document.createElement("div");d.className="row";d.style.marginBottom="6px";
+  d.innerHTML="<select class='vs' style='flex:1 1 220px'>"+items.map(function(i){return "<option value=\""+esc(i.sku)+"\">"+esc(i.sku+" - "+i.name+" (tồn "+i.qty+")")+"</option>"}).join("")+"</select><input class='vq' type='number' min='1' placeholder='Số lượng' style='flex:0 1 110px'><button class='mini' type='button'>Bỏ</button>";
+  d.querySelector("button").onclick=function(){d.remove()};
+  $("vh-rows").appendChild(d);
+}
+$("vh-more").onclick=vhAdd;
+$("vh-pr").onclick=async function(){
+  var to=$("vh-to").value.trim(),addr=$("vh-addr").value.trim(),by=$("vh-by").value.trim(),note=$("vh-note").value.trim();
+  if(!to){alert("Nhập bên nhận.");return}
+  var lines=[],sum={},info={};
+  items.forEach(function(i){info[i.sku]=i});
+  $("vh-rows").querySelectorAll(".row").forEach(function(d){
+    var sku=d.querySelector(".vs").value,q=parseInt(d.querySelector(".vq").value,10);
+    if(sku&&q>0){lines.push({sku:sku,name:info[sku].name,q:q});sum[sku]=(sum[sku]||0)+q}});
+  if(!lines.length){alert("Chọn ít nhất một mặt hàng và nhập số lượng.");return}
+  if($("vh-dec").checked){
+    for(var s in sum){if(sum[s]>info[s].qty){alert("Không đủ hàng "+info[s].name+". Trong kho chỉ còn "+fmt(info[s].qty)+".");return}}
+    for(var s2 in sum){if(fail(await sb.from("kho_items").update({qty:info[s2].qty-sum[s2]}).eq("id",info[s2].id)))return}
+    reload();
+  }
+  var d=new Date(),z=function(n){return String(n).padStart(2,"0")};
+  var no="VH-"+String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes());
+  doc(no,"<h1>PHIẾU VẬN HÀNG</h1><div class='c'>Số phiếu: "+no+"</div><p>Ngày lập: "+when(d)+"</p>"+
+  "<p>Bên giao: <b>"+esc(SENDER)+"</b><br>Bên nhận: <b>"+esc(to)+"</b><br>Địa chỉ nhận: "+esc(addr)+"<br>Người vận chuyển: "+esc(by)+"</p>"+
+  "<table><tr><th>STT</th><th>Mã</th><th>Tên hàng</th><th>Số lượng</th></tr>"+
+  lines.map(function(l,k){return "<tr><td class='c'>"+(k+1)+"</td><td>"+esc(l.sku)+"</td><td>"+esc(l.name)+"</td><td class='r'>"+fmt(l.q)+"</td></tr>"}).join("")+"</table>"+
+  (note?"<p>Ghi chú: "+esc(note)+"</p>":"")+
+  "<div class='sg'><div>Người lập phiếu<br><i>(ký, ghi rõ họ tên)</i></div><div>Người vận chuyển<br><i>(ký, ghi rõ họ tên)</i></div><div>Người nhận hàng<br><i>(ký, ghi rõ họ tên)</i></div></div>");
+};
