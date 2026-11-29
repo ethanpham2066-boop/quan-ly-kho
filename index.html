@@ -73,10 +73,23 @@
 <section>
   <h2>Lịch sử thay đổi</h2>
   <div class="tw"><table style="min-width:820px">
-    <thead><tr><th>Thời gian</th><th>Người làm</th><th>Mã</th><th>Hành động</th><th class="n">Số lượng</th><th class="n">Tồn sau</th><th>Ghi chú</th></tr></thead>
+    <thead><tr><th>Thời gian</th><th>Người làm</th><th>Mã</th><th>Hành động</th><th class="n">Số lượng</th><th class="n">Tồn sau</th><th>Ghi chú</th><th></th></tr></thead>
     <tbody id="lg"></tbody>
   </table></div>
   <div class="empty" id="le" hidden>Chưa có thay đổi nào.</div>
+</section>
+<section>
+  <h2>Báo cáo nhập xuất</h2>
+  <div class="row">
+    <select id="rp-p"><option value="week">Tuần này</option><option value="month" selected>Tháng này</option><option value="lastmonth">Tháng trước</option><option value="custom">Chọn ngày</option></select>
+    <input id="rp-from" type="date" hidden><input id="rp-to" type="date" hidden>
+    <button class="p" id="rp-go">Xem báo cáo</button><button id="rp-pr" hidden>In báo cáo</button>
+  </div>
+  <div class="msg" id="rp-t"></div>
+  <div class="tw"><table style="min-width:640px">
+    <thead id="rp-h" hidden><tr><th>Mã</th><th>Tên hàng</th><th class="n">Tồn đầu kỳ</th><th class="n">Nhập</th><th class="n">Xuất</th><th class="n">Tồn cuối kỳ</th></tr></thead>
+    <tbody id="rp-body"></tbody>
+  </table></div>
 </section>
 <section>
   <h2>Thành viên</h2>
