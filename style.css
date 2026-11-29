@@ -30,3 +30,4 @@ th{font-weight:600;color:var(--mute);font-size:13px}
 .empty,.msg{color:var(--mute);padding:8px 0}
 #auth{max-width:380px;margin:60px auto}
 #auth .row{flex-direction:column}
+#auth .row input{flex:none}
