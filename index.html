@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản lý kho</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div id="cfg" class="msg" hidden>Chưa cấu hình. Mở file <b>config.js</b> và dán publishable key của project vào <b>SUPABASE_KEY</b>.</div>
+
+<div id="auth" hidden>
+  <h1>Quản lý kho</h1>
+  <section style="margin-top:16px">
+    <h2>Đăng nhập</h2>
+    <div class="row">
+      <input id="em" type="email" placeholder="Email" autocomplete="email">
+      <input id="pw" type="password" placeholder="Mật khẩu (từ 6 ký tự)" autocomplete="current-password">
+      <button class="p" id="login">Đăng nhập</button>
+      <button id="signup">Tạo tài khoản</button>
+    </div>
+    <div class="msg" id="am"></div>
+  </section>
+</div>
+
+<div id="setup" hidden>
+  <h1>Quản lý kho</h1>
+  <section style="margin-top:16px">
+    <h2>Tạo kho đầu tiên</h2>
+    <p class="msg">Bạn chưa thuộc kho nào. Tạo kho mới (bạn là chủ kho), hoặc nhờ chủ kho thêm email <b id="myem"></b> vào kho của họ rồi bấm Tải lại.</p>
+    <div class="row"><input id="sn" placeholder="Tên kho, vd Quán cà phê A"><button class="p" id="mk">Tạo kho</button><button id="rl">Tải lại</button><button class="lo">Đăng xuất</button></div>
+  </section>
+</div>
+
+<div id="app" hidden>
+<div class="top">
+  <h1>Quản lý kho</h1>
+  <div class="row"><select id="sh"></select><span class="msg" id="who"></span><button id="csv">Tải file CSV</button><button class="lo">Đăng xuất</button></div>
+</div>
+<div class="stats">
+  <div class="stat"><b id="s1">0</b><span>Mặt hàng</span></div>
+  <div class="stat"><b id="s2">0</b><span>Tổng số lượng tồn</span></div>
+  <div class="stat"><b id="s3">0</b><span>Giá trị tồn (đ)</span></div>
+  <div class="stat warn"><b id="s4">0</b><span>Sắp hết hàng</span></div>
+</div>
+<section>
+  <h2>Thêm mặt hàng</h2>
+  <div class="row">
+    <input id="a-sku" placeholder="Mã SKU">
+    <input id="a-name" placeholder="Tên hàng" style="flex-basis:200px">
+    <input id="a-pos" placeholder="Vị trí (vd A1-02)">
+    <input id="a-qty" type="number" min="0" placeholder="Số lượng">
+    <input id="a-min" type="number" min="0" placeholder="Mức tối thiểu">
+    <input id="a-price" type="number" min="0" placeholder="Đơn giá (đ)">
+    <button class="p" id="add">Thêm hàng</button>
+  </div>
+</section>
+<section>
+  <h2>Tồn kho</h2>
+  <div class="row" style="margin-bottom:10px">
+    <input id="q" placeholder="Tìm theo mã, tên hoặc vị trí">
+    <select id="f"><option value="">Tất cả</option><option value="low">Sắp hết hàng</option></select>
+  </div>
+  <div class="tw"><table style="min-width:900px">
+    <thead><tr><th>Mã</th><th>Tên hàng</th><th>Vị trí</th><th class="n">Tồn</th><th class="n">Tối thiểu</th><th class="n">Đơn giá</th><th>Trạng thái</th><th>Sửa lần cuối</th><th>Thao tác</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <div class="empty" id="ee" hidden>Chưa có mặt hàng nào. Thêm hàng ở phía trên để bắt đầu.</div>
+</section>
+<section>
+  <h2>Lịch sử thay đổi</h2>
+  <div class="tw"><table style="min-width:820px">
+    <thead><tr><th>Thời gian</th><th>Người làm</th><th>Mã</th><th>Hành động</th><th class="n">Số lượng</th><th class="n">Tồn sau</th><th>Ghi chú</th></tr></thead>
+    <tbody id="lg"></tbody>
+  </table></div>
+  <div class="empty" id="le" hidden>Chưa có thay đổi nào.</div>
+</section>
+<section>
+  <h2>Thành viên</h2>
+  <div class="tw"><table style="min-width:360px"><tbody id="mb"></tbody></table></div>
+  <div class="row" id="addm" style="margin-top:10px" hidden>
+    <input id="m-em" type="email" placeholder="Email nhân viên (đã tạo tài khoản)">
+    <button class="p" id="m-add">Thêm nhân viên</button>
+  </div>
+</section>
+</div>
+
+<dialog id="ed">
+  <form method="dialog" id="edf">
+    <h2 id="ed-t">Sửa mặt hàng</h2>
+    <label>Tên hàng<input id="e-name" required></label>
+    <label>Vị trí<input id="e-pos"></label>
+    <label>Số lượng tồn<input id="e-qty" type="number" min="0" required></label>
+    <label>Mức tối thiểu<input id="e-min" type="number" min="0" required></label>
+    <label>Đơn giá (đ)<input id="e-price" type="number" min="0" required></label>
+    <div class="row"><button class="p" value="ok">Lưu thay đổi</button><button value="cancel" formnovalidate>Hủy</button></div>
+  </form>
+</dialog>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

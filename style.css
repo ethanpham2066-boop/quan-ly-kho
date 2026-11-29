@@ -1,0 +1,40 @@
+:root{--bg:#eceff3;--sf:#fff;--ink:#1b2430;--mute:#677386;--line:#d5dbe3;--acc:#f2b705;--on-acc:#1b2430;--ok:#13795b;--bad:#c4321f}
+@media (prefers-color-scheme:dark){:root{--bg:#12171e;--sf:#1b222b;--ink:#e8edf3;--mute:#92a0b2;--line:#2e3846;--ok:#4cc9a0;--bad:#ff7b68}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;margin:0}
+h1{font-size:34px;border-left:8px solid var(--acc);padding-left:12px}
+h2{font-size:22px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--sf);border:1px solid var(--line);padding:12px 14px;border-radius:6px}
+.stat b{display:block;font:700 28px "Barlow Condensed",sans-serif}
+.stat span{color:var(--mute);font-size:13px}
+.stat.warn b{color:var(--bad)}
+section{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:8px 10px;min-width:0}
+input{flex:1 1 130px}
+button{cursor:pointer;font-weight:600}
+button.p{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.n{text-align:right}
+.tag{padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.ok,.in{color:var(--ok)}.low,.out{color:var(--bad)}
+.mini{padding:4px 8px;font-size:13px}
+.empty,.msg{color:var(--mute);padding:8px 0}
+#auth{max-width:380px;margin:60px auto}
+#auth .row{flex-direction:column}
+#auth .row input{flex:none}
+.top h1{margin-right:auto}
+.top .row{align-items:center}
+dialog{background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:18px;width:min(380px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog label{display:block;margin-bottom:10px;color:var(--mute);font-size:13px}
+dialog label input{display:block;width:100%;margin-top:3px;color:var(--ink)}
+.who{font-size:13px;color:var(--mute)}
