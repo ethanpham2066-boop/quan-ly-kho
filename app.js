@@ -178,4 +178,4 @@ $("rp-pr").onclick=function(){
   if(!rep)return;
   doc("Báo cáo nhập xuất","<h1>BÁO CÁO NHẬP XUẤT TỒN</h1><div class='c'>"+rep.t+"</div><p>Kho: <b>"+esc(shopName())+"</b><br>Người lập: "+esc(user.email)+" - "+when(new Date())+"</p><table><tr><th>Mã</th><th>Tên hàng</th><th>Tồn đầu kỳ</th><th>Nhập</th><th>Xuất</th><th>Tồn cuối kỳ</th></tr>"+
   rep.rows.map(function(c){return"<tr><td>"+esc(c[0])+"</td><td>"+esc(c[1])+"</td><td class='r'>"+fmt(c[2])+"</td><td class='r'>"+fmt(c[3])+"</td><td class='r'>"+fmt(c[4])+"</td><td class='r'>"+fmt(c[5])+"</td></tr>"}).join("")+"</table><div class='sg'><div>Người lập<br><i>(ký, ghi rõ họ tên)</i></div><div>Chủ kho<br><i>(ký, ghi rõ họ tên)</i></div></div>");
-};
+};s
