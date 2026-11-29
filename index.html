@@ -92,6 +92,21 @@
   </table></div>
 </section>
 <section>
+  <h2>Phiếu vận hàng</h2>
+  <div class="row">
+    <input id="vh-to" placeholder="Bên nhận (tên người hoặc cửa hàng)">
+    <input id="vh-addr" placeholder="Địa chỉ nhận" style="flex-basis:260px">
+    <input id="vh-by" list="vh-dl" placeholder="Người vận chuyển (nhân viên Anh Anh)" style="flex-basis:220px"><datalist id="vh-dl"></datalist>
+  </div>
+  <div id="vh-rows" style="margin:12px 0 6px"></div>
+  <div class="row">
+    <button id="vh-more" type="button">Thêm dòng hàng</button>
+    <input id="vh-note" placeholder="Ghi chú (không bắt buộc)" style="flex-basis:240px">
+  </div>
+  <p class="msg"><label><input type="checkbox" id="vh-dec" style="flex:none;vertical-align:middle"> Đồng thời trừ tồn kho (ghi vào lịch sử là Xuất)</label></p>
+  <button class="p" id="vh-pr">In phiếu vận hàng</button>
+</section>
+<section>
   <h2>Thành viên</h2>
   <div class="tw"><table style="min-width:360px"><tbody id="mb"></tbody></table></div>
   <div class="row" id="addm" style="margin-top:10px" hidden>
