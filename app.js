@@ -62,7 +62,7 @@ function render(){
   $("s4").textContent=fmt(items.filter(function(i){return i.qty<=i.min_qty}).length);
   $("lg").innerHTML=log.map(function(l){
     var cls=l.action==="in"||l.action==="create"?"in":(l.action==="edit"?"":"out");
-    return "<tr><td>"+when(l.created_at)+"</td><td>"+esc(l.actor_email)+"</td><td>"+esc(l.sku)+"</td><td class='"+cls+"'>"+ACT[l.action]+"</td><td class='n'>"+(l.delta?fmt(Math.abs(l.delta)):"")+"</td><td class='n'>"+fmt(l.qty_after)+"</td><td>"+esc(l.note)+"</td></tr>"}).join("");
+    return "<tr><td>"+when(l.created_at)+"</td><td>"+esc(l.actor_email)+"</td><td>"+esc(l.sku)+"</td><td class='"+cls+"'>"+ACT[l.action]+"</td><td class='n'>"+(l.delta?fmt(Math.abs(l.delta)):"")+"</td><td class='n'>"+fmt(l.qty_after)+"</td><td>"+esc(l.note)+"</td><td>"+((l.action==="in"||l.action==="out")?"<button class='mini' onclick='slip("+l.id+")'>In phiếu</button>":"")+"</td></tr>"}).join("");
   $("le").hidden=log.length>0;
   $("mb").innerHTML=members.map(function(m){
     return "<tr><td>"+esc(m.email)+"</td><td>"+(m.role==="owner"?"Chủ kho":"Nhân viên")+"</td><td>"+
@@ -130,3 +130,52 @@ $("csv").onclick=function(){
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+h+b],{type:"text/csv"}));a.download="ton-kho.csv";a.click();
 };
 $("q").oninput=render;$("f").onchange=render;
+
+// ===== In phiếu và báo cáo =====
+function doc(title,body){
+  var w=window.open("","_blank");
+  if(!w){alert("Trình duyệt đang chặn cửa sổ in. Hãy cho phép pop-up cho trang này.");return}
+  w.document.write("<!DOCTYPE html><html lang='vi'><head><meta charset='utf-8'><title>"+esc(title)+"</title><style>body{font:14px/1.5 Arial,sans-serif;margin:32px;color:#000}h1{text-align:center;font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #000;padding:6px 8px}.r{text-align:right}.c{text-align:center}.sg{display:flex;justify-content:space-around;margin-top:40px;text-align:center}.sg div{width:30%}</style></head><body>"+body+"<script>window.onload=function(){window.print()}<\/script></body></html>");
+  w.document.close();
+}
+function shopName(){return mem.find(function(m){return m.shop_id===shop}).kho_shops.name}
+function slip(id){
+  var l=log.find(function(x){return x.id===id}),it=items.find(function(i){return i.sku===l.sku});
+  var isIn=l.action==="in",q=Math.abs(l.delta),pr=it?Number(it.price):0,nm=it?it.name:l.sku;
+  var no=(isIn?"PN-":"PX-")+String(l.id).padStart(6,"0");
+  doc(no,"<h1>PHIẾU "+(isIn?"NHẬP":"XUẤT")+" KHO</h1><div class='c'>Số phiếu: "+no+"</div><p>Kho: <b>"+esc(shopName())+"</b><br>Ngày: "+when(l.created_at)+"<br>Người lập phiếu: "+esc(l.actor_email)+"</p>"+
+  "<table><tr><th>STT</th><th>Mã</th><th>Tên hàng</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr><tr><td class='c'>1</td><td>"+esc(l.sku)+"</td><td>"+esc(nm)+"</td><td class='r'>"+fmt(q)+"</td><td class='r'>"+fmt(pr)+"</td><td class='r'>"+fmt(q*pr)+"</td></tr><tr><th colspan='5' class='r'>Tổng cộng</th><th class='r'>"+fmt(q*pr)+"</th></tr></table>"+
+  "<div class='sg'><div>Người lập phiếu<br><i>(ký, ghi rõ họ tên)</i></div><div>Người "+(isIn?"giao":"nhận")+" hàng<br><i>(ký, ghi rõ họ tên)</i></div><div>Chủ kho<br><i>(ký, ghi rõ họ tên)</i></div></div>");
+}
+function range(){
+  var p=$("rp-p").value,n=new Date(),a,b,d0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  if(p==="week"){a=new Date(d0);a.setDate(d0.getDate()-((d0.getDay()+6)%7));b=new Date(a);b.setDate(a.getDate()+7)}
+  else if(p==="month"){a=new Date(n.getFullYear(),n.getMonth(),1);b=new Date(n.getFullYear(),n.getMonth()+1,1)}
+  else if(p==="lastmonth"){a=new Date(n.getFullYear(),n.getMonth()-1,1);b=new Date(n.getFullYear(),n.getMonth(),1)}
+  else{if(!$("rp-from").value||!$("rp-to").value)return null;a=new Date($("rp-from").value+"T00:00:00");b=new Date($("rp-to").value+"T00:00:00");b.setDate(b.getDate()+1)}
+  return[a,b];
+}
+var rep=null;
+$("rp-p").onchange=function(){var c=this.value==="custom";$("rp-from").hidden=!c;$("rp-to").hidden=!c};
+$("rp-go").onclick=async function(){
+  var r=range();if(!r||r[1]<=r[0]){alert("Chọn khoảng ngày hợp lệ.");return}
+  var rows=[],from=0;
+  while(true){
+    var x=await sb.from("kho_log").select("sku,delta,created_at").eq("shop_id",shop).gte("created_at",r[0].toISOString()).order("created_at").range(from,from+999);
+    if(x.error){alert("Lỗi: "+x.error.message);return}
+    rows=rows.concat(x.data);if(x.data.length<1000)break;from+=1000;
+  }
+  var m={};items.forEach(function(i){m[i.sku]={i:i,all:0,inn:0,out:0}});
+  rows.forEach(function(l){var o=m[l.sku];if(!o)return;o.all+=l.delta;
+    if(new Date(l.created_at)<r[1]){if(l.delta>0)o.inn+=l.delta;else o.out-=l.delta}});
+  var last=new Date(r[1]);last.setDate(last.getDate()-1);
+  rep={t:"Từ "+r[0].toLocaleDateString("vi-VN")+" đến "+last.toLocaleDateString("vi-VN"),
+    rows:items.map(function(i){var o=m[i.sku],op=i.qty-o.all;return[i.sku,i.name,op,o.inn,o.out,op+o.inn-o.out]})};
+  $("rp-t").textContent=rep.t;$("rp-h").hidden=false;$("rp-pr").hidden=false;
+  $("rp-body").innerHTML=rep.rows.map(function(c){return"<tr><td>"+esc(c[0])+"</td><td>"+esc(c[1])+"</td><td class='n'>"+fmt(c[2])+"</td><td class='n in'>"+fmt(c[3])+"</td><td class='n out'>"+fmt(c[4])+"</td><td class='n'>"+fmt(c[5])+"</td></tr>"}).join("");
+};
+$("rp-pr").onclick=function(){
+  if(!rep)return;
+  doc("Báo cáo nhập xuất","<h1>BÁO CÁO NHẬP XUẤT TỒN</h1><div class='c'>"+rep.t+"</div><p>Kho: <b>"+esc(shopName())+"</b><br>Người lập: "+esc(user.email)+" - "+when(new Date())+"</p><table><tr><th>Mã</th><th>Tên hàng</th><th>Tồn đầu kỳ</th><th>Nhập</th><th>Xuất</th><th>Tồn cuối kỳ</th></tr>"+
+  rep.rows.map(function(c){return"<tr><td>"+esc(c[0])+"</td><td>"+esc(c[1])+"</td><td class='r'>"+fmt(c[2])+"</td><td class='r'>"+fmt(c[3])+"</td><td class='r'>"+fmt(c[4])+"</td><td class='r'>"+fmt(c[5])+"</td></tr>"}).join("")+"</table><div class='sg'><div>Người lập<br><i>(ký, ghi rõ họ tên)</i></div><div>Chủ kho<br><i>(ký, ghi rõ họ tên)</i></div></div>");
+};
