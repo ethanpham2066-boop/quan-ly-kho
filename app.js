@@ -182,7 +182,7 @@ $("rp-pr").onclick=function(){
 };
 
 // ===== Phiếu vận hàng =====
-var SENDER="Shop Anh Anh";
+var SENDER="Shop Thuận Phát";
 function vhReset(){$("vh-rows").innerHTML=""}
 function vhSync(){
   $("vh-dl").innerHTML=members.map(function(m){return "<option value=\""+esc(m.email)+"\">"}).join("");
