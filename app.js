@@ -190,7 +190,10 @@ function vhSync(){
 }
 function vhAdd(){
   var d=document.createElement("div");d.className="row";d.style.marginBottom="6px";
-  d.innerHTML="<select class='vs' style='flex:1 1 220px'>"+items.map(function(i){return "<option value=\""+esc(i.sku)+"\">"+esc(i.sku+" - "+i.name+" (tồn "+i.qty+")")+"</option>"}).join("")+"</select><input class='vq' type='number' min='1' placeholder='Số lượng' style='flex:0 1 110px'><button class='mini' type='button'>Bỏ</button>";
+  d.innerHTML="<select class='vs' style='flex:1 1 220px'>"+items.map(function(i){return "<option value=\""+esc(i.sku)+"\">"+esc(i.sku+" - "+i.name+" (tồn "+i.qty+")")+"</option>"}).join("")+"</select><input class='vq' type='number' min='1' placeholder='Số lượng' style='flex:0 1 110px'><input class='vp' type='number' min='0' placeholder='Đơn giá (đ)' style='flex:0 1 130px'><button class='mini' type='button'>Bỏ</button>";
+  var sel=d.querySelector(".vs"),pr=d.querySelector(".vp");
+  function setp(){var it=items.find(function(i){return i.sku===sel.value});pr.value=it?it.price:""}
+  sel.onchange=setp;setp();
   d.querySelector("button").onclick=function(){d.remove()};
   $("vh-rows").appendChild(d);
 }
@@ -202,7 +205,7 @@ $("vh-pr").onclick=async function(){
   items.forEach(function(i){info[i.sku]=i});
   $("vh-rows").querySelectorAll(".row").forEach(function(d){
     var sku=d.querySelector(".vs").value,q=parseInt(d.querySelector(".vq").value,10);
-    if(sku&&q>0){lines.push({sku:sku,name:info[sku].name,q:q});sum[sku]=(sum[sku]||0)+q}});
+    if(sku&&q>0){lines.push({sku:sku,name:info[sku].name,q:q,p:parseFloat(d.querySelector(".vp").value)||0});sum[sku]=(sum[sku]||0)+q}});
   if(!lines.length){alert("Chọn ít nhất một mặt hàng và nhập số lượng.");return}
   if($("vh-dec").checked){
     for(var s in sum){if(sum[s]>info[s].qty){alert("Không đủ hàng "+info[s].name+". Trong kho chỉ còn "+fmt(info[s].qty)+".");return}}
@@ -213,8 +216,8 @@ $("vh-pr").onclick=async function(){
   var no="VH-"+String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes());
   doc(no,"<h1>PHIẾU VẬN HÀNG</h1><div class='c'>Số phiếu: "+no+"</div><p>Ngày lập: "+when(d)+"</p>"+
   "<p>Bên giao: <b>"+esc(SENDER)+"</b><br>Bên nhận: <b>"+esc(to)+"</b><br>Địa chỉ nhận: "+esc(addr)+"<br>Người vận chuyển: "+esc(by)+"</p>"+
-  "<table><tr><th>STT</th><th>Mã</th><th>Tên hàng</th><th>Số lượng</th></tr>"+
-  lines.map(function(l,k){return "<tr><td class='c'>"+(k+1)+"</td><td>"+esc(l.sku)+"</td><td>"+esc(l.name)+"</td><td class='r'>"+fmt(l.q)+"</td></tr>"}).join("")+"</table>"+
+  "<table><tr><th>STT</th><th>Mã</th><th>Tên hàng</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr>"+
+  lines.map(function(l,k){return "<tr><td class='c'>"+(k+1)+"</td><td>"+esc(l.sku)+"</td><td>"+esc(l.name)+"</td><td class='r'>"+fmt(l.q)+"</td><td class='r'>"+fmt(l.p)+"</td><td class='r'>"+fmt(l.q*l.p)+"</td></tr>"}).join("")+"<tr><th colspan='5' class='r'>Tổng cộng</th><th class='r'>"+fmt(lines.reduce(function(t,l){return t+l.q*l.p},0))+"</th></tr></table>"+
   (note?"<p>Ghi chú: "+esc(note)+"</p>":"")+
   "<div class='sg'><div>Người lập phiếu<br><i>(ký, ghi rõ họ tên)</i></div><div>Người vận chuyển<br><i>(ký, ghi rõ họ tên)</i></div><div>Người nhận hàng<br><i>(ký, ghi rõ họ tên)</i></div></div>");
 };
