@@ -31,10 +31,12 @@ th{font-weight:600;color:var(--mute);font-size:13px}
 #auth{max-width:380px;margin:60px auto}
 #auth .row{flex-direction:column}
 #auth .row input{flex:none}
-.top h1{margin-right:auto}
+.top .brand{margin-right:auto}
 .top .row{align-items:center}
 dialog{background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:18px;width:min(380px,92vw)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog label{display:block;margin-bottom:10px;color:var(--mute);font-size:13px}
 dialog label input{display:block;width:100%;margin-top:3px;color:var(--ink)}
 .who{font-size:13px;color:var(--mute)}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{height:56px;background:#fff;padding:4px 8px;border-radius:6px}
