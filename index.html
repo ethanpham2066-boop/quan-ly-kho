@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Quản lý kho</title>
+<title>Thuận Phát - Quản lý kho</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="style.css">
@@ -13,7 +13,7 @@
 <div id="cfg" class="msg" hidden>Chưa cấu hình. Mở file <b>config.js</b> và dán publishable key của project vào <b>SUPABASE_KEY</b>.</div>
 
 <div id="auth" hidden>
-  <h1>Quản lý kho</h1>
+  <div class="brand"><img class="logo" alt="Thuận Phát Kho Hàng"><h1>Quản lý kho</h1></div>
   <section style="margin-top:16px">
     <h2>Đăng nhập</h2>
     <div class="row">
@@ -27,7 +27,7 @@
 </div>
 
 <div id="setup" hidden>
-  <h1>Quản lý kho</h1>
+  <div class="brand"><img class="logo" alt="Thuận Phát Kho Hàng"><h1>Quản lý kho</h1></div>
   <section style="margin-top:16px">
     <h2>Tạo kho đầu tiên</h2>
     <p class="msg">Bạn chưa thuộc kho nào. Tạo kho mới (bạn là chủ kho), hoặc nhờ chủ kho thêm email <b id="myem"></b> vào kho của họ rồi bấm Tải lại.</p>
@@ -37,7 +37,7 @@
 
 <div id="app" hidden>
 <div class="top">
-  <h1>Quản lý kho</h1>
+  <div class="brand"><img class="logo" alt="Thuận Phát Kho Hàng"><h1>Quản lý kho</h1></div>
   <div class="row"><select id="sh"></select><span class="msg" id="who"></span><button id="csv">Tải file CSV</button><button class="lo">Đăng xuất</button></div>
 </div>
 <div class="stats">
